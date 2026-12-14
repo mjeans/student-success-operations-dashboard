@@ -74,4 +74,24 @@ SELECT
 FROM dim_school AS sc
 LEFT JOIN fact_implementation AS fi
     ON sc.school_id = fi.school_id
-WHERE fi.school_id IS NULL;
+WHERE fi.school_id IS NULL
+
+UNION ALL
+
+SELECT
+    'Missing expected student-months',
+    COUNT(*),
+    CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'FAIL' END
+FROM v_expected_engagement WHERE active_flag IS NULL
+
+UNION ALL
+
+SELECT
+    'Unexpected engagement months',
+    COUNT(*),
+    CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'FAIL' END
+FROM fact_engagement_monthly AS fe
+WHERE NOT EXISTS (
+    SELECT 1 FROM v_expected_engagement AS ve
+    WHERE fe.student_id = ve.student_id AND fe.month_start = ve.month_start
+);

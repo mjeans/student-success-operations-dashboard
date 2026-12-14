@@ -44,6 +44,7 @@ WITH observed AS (
 SELECT
     observed.*,
     CASE
+        WHEN observed_value IS NULL THEN NULL
         WHEN failure_operator = '<' AND observed_value < target_value THEN 1
         WHEN failure_operator = '>' AND observed_value > target_value THEN 1
         ELSE 0
@@ -54,26 +55,26 @@ CREATE VIEW v_school_implementation_risk AS
 WITH flags AS (
     SELECT
         school_id,
-        MAX(CASE WHEN driver_code = 'ACTIVATION' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'ACTIVATION' THEN target_missed END)
             AS missed_activation_target,
-        MAX(CASE WHEN driver_code = 'DOSAGE' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'DOSAGE' THEN target_missed END)
             AS missed_dosage_target,
-        MAX(CASE WHEN driver_code = 'FOLLOWUP' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'FOLLOWUP' THEN target_missed END)
             AS missed_followup_target,
-        MAX(CASE WHEN driver_code = 'SUPPORT_SLA' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'SUPPORT_SLA' THEN target_missed END)
             AS missed_support_sla_target,
-        MAX(CASE WHEN driver_code = 'FIDELITY' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'FIDELITY' THEN target_missed END)
             AS missed_fidelity_target,
-        MAX(CASE WHEN driver_code = 'DATA_FRESHNESS' THEN target_missed ELSE 0 END)
+        MAX(CASE WHEN driver_code = 'DATA_FRESHNESS' THEN target_missed END)
             AS stale_data_flag,
-        SUM(target_missed) AS risk_score
+        CASE WHEN COUNT(target_missed) = COUNT(*) THEN SUM(target_missed) END AS risk_score
     FROM v_school_risk_drivers
     GROUP BY school_id
 )
 SELECT
-    RANK() OVER (
+    CASE WHEN flags.risk_score IS NOT NULL THEN RANK() OVER (
         ORDER BY flags.risk_score DESC, som.activation_rate ASC, som.school_id
-    ) AS intervention_priority,
+    ) END AS intervention_priority,
     som.*,
     flags.missed_activation_target,
     flags.missed_dosage_target,
@@ -81,10 +82,10 @@ SELECT
     flags.missed_support_sla_target,
     flags.missed_fidelity_target,
     flags.stale_data_flag,
-    CASE WHEN som.training_rate < 0.80 THEN 1 ELSE 0 END
-        AS training_support_needed,
+    som.training_rate < 0.80 AS training_support_needed,
     flags.risk_score,
     CASE
+        WHEN flags.risk_score IS NULL THEN 'Data review'
         WHEN flags.risk_score >= 4 THEN 'Critical'
         WHEN flags.risk_score = 3 THEN 'High'
         WHEN flags.risk_score = 2 THEN 'Watch'

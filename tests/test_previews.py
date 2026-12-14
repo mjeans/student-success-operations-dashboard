@@ -53,6 +53,11 @@ class TestPreviews(unittest.TestCase):
         self.edit("02_dashboard_kpis.csv", lambda r: r[0].update(activation_rate="0.9123"))
         self.assertIn("91.2%", preview.render(self.root)["executive-dashboard.svg"])
 
+    def test_rounded_coverage_cannot_mask_a_missing_row(self):
+        self.edit("02_dashboard_kpis.csv", lambda rows: rows[0].update(observed_student_months="28799"))
+        with self.assertRaisesRegex(ValueError, "Incomplete data"):
+            preview.render(self.root)
+
     def test_plot_labels_follow_monthly_input(self):
         self.edit("03_monthly_engagement.csv", lambda r: r[-1].update(active_rate="0.831"))
         result = preview.render(self.root)

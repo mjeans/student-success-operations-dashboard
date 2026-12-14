@@ -6,3 +6,5 @@ Invalid engagement values,0,PASS
 Invalid assessment scores,0,PASS
 Support tickets without a school,0,PASS
 Schools missing implementation status,0,PASS
+Missing expected student-months,0,PASS
+Unexpected engagement months,0,PASS

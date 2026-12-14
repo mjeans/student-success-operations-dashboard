@@ -57,6 +57,10 @@ def load(root: Path) -> dict:
     if len(data["kpis"]) != 1 or any(not data[k] for k in ("months", "districts", "segments", "schools")):
         raise ValueError("Expected one KPI row and nonempty cohort outputs.")
     data["kpis"] = data["kpis"][0]
+    if (data["kpis"]["observed_student_months"] != data["kpis"]["expected_student_months"]
+            or int(data["kpis"]["schools_awaiting_review"]) != 0
+            or any(row["risk_band"] == "Data review" for row in data["schools"])):
+        raise ValueError("Incomplete data: review student-month coverage and unscored schools before publishing")
     for key, ident in (("schools", "school_id"), ("districts", "district_id"), ("months", "month_start")):
         ids = [r[ident] for r in data[key]]
         if len(ids) != len(set(ids)):

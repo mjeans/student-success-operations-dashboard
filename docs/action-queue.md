@@ -87,12 +87,15 @@ An empty action queue is exported as a header-only CSV, not a blank file.
 
 ## Interpretation and reporting limits
 
-The queue preserves the existing metric population, denominators and handling
-of missingness; it does not add a new data-completeness model. In particular,
-the upstream view treats schools with no support tickets as having a support
-rate of 1.0 for scoring, not as evidence of observed good service. Null metrics
-are not counted as missed thresholds under the inherited CASE rules. Existing
-quality checks and local review remain necessary.
+Check `schools_awaiting_review` in the KPI export before interpreting the count
+of high-risk schools, which includes scored schools only. Missing engagement,
+an absent implementation record, no enrollment or no tickets can leave a driver
+unknown. A school with no tickets has no observed response time or SLA rate:
+neither a pass nor a failure. The school remains in the risk table as **Data review**,
+with no score or rank, and stays out of the scored action queue. Investigate
+the missing driver before prioritizing resources. The static report builder
+withholds publication for incomplete engagement coverage or unscored schools.
+See the [coverage rules](metric-definitions.md#missing-data-and-coverage).
 
 School sample sizes and risk scores repeat across action rows. Never sum those
 repeated fields to report students served or overall school risk. Use the

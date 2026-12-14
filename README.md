@@ -26,6 +26,7 @@ support should be directed first.
 | Measure | Result | Operational interpretation |
 |---|---:|---|
 | Eligible students | 3,200 | Eight equally sized synthetic districts |
+| Engagement coverage | 28,800 / 28,800 student-months | An absent record is not zero participation |
 | 60-day activation | 92.1% | Above the 75% operating target overall |
 | Dosage target attainment | 67.7% | Student-month measure; above target with district variation |
 | Follow-up completion | 89.6% | Missing outcomes still require attention |
@@ -39,6 +40,11 @@ transparent risk thresholds. The proposed response is targeted follow-up on
 implementation, assessment completeness, support responsiveness, and data
 freshness rather than a portfolio-wide redesign. Low training is useful
 context, not proof of the cause of a shortfall.
+
+**[What if a feed goes missing?](docs/metric-definitions.md#missing-data-and-coverage)**
+The [regression tests](tests/test_missing_feeds.py) contrast an explicitly
+inactive student with a missing record. Both stay in the enrollment denominator;
+incomplete rates are withheld and schools with incomplete scores go to data review.
 
 ### Implementation monitor
 

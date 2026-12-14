@@ -17,6 +17,13 @@ is claimed here.
 7. Add the measures in `measures.dax`.
 8. Import `theme.json` from **View → Themes → Browse for themes**.
 
+Validate the nine-month student grid and unique student-month keys in
+`outputs/07_data_quality.csv` before loading. The DAX coverage measures assume
+these keys and a fixed September–May roster. Use the full-period measures on
+cards without month filters. For monthly trends, use the calendar-complete
+`outputs/03_monthly_engagement.csv` at portfolio grain; do not assume an absent
+month means zero. Use the school-grain SQL export for scoring and review holds.
+
 ## Proposed report pages
 
 ### 1. Executive overview
@@ -84,7 +91,8 @@ and cadence are proposals, not assignments or commitments. See
 ## Verification
 
 Reconcile the report-level totals to `outputs/02_dashboard_kpis.csv`. The report
-should show 3,200 eligible students, 92.1% 60-day activation, 67.7% dosage
+should show 3,200 eligible students, 28,800 of 28,800 expected student-months,
+no schools awaiting data review, 92.1% 60-day activation, 67.7% dosage
 target attainment, 89.6% follow-up completion, +9.71 average score change,
 68.1% support SLA attainment, and five high-risk schools.
 
