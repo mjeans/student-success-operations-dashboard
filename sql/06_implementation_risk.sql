@@ -22,4 +22,4 @@ SELECT
     stale_data_flag,
     training_support_needed
 FROM v_school_implementation_risk
-ORDER BY intervention_priority, school_id;
+ORDER BY intervention_priority IS NULL, intervention_priority, school_id;

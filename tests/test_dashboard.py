@@ -78,6 +78,9 @@ class DashboardPipelineTests(unittest.TestCase):
         query = (ROOT / "sql" / "02_dashboard_kpis.sql").read_text()
         kpi = self.connection.execute(query).fetchone()
         self.assertEqual(kpi["eligible_students"], 3200)
+        self.assertEqual(kpi["observed_student_months"], 28800)
+        self.assertEqual(kpi["expected_student_months"], 28800)
+        self.assertEqual(kpi["schools_awaiting_review"], 0)
         self.assertEqual(kpi["activated_students"], 2946)
         self.assertAlmostEqual(kpi["activation_rate"], 0.9206)
         self.assertGreater(kpi["avg_score_change"], 0)
@@ -96,7 +99,7 @@ class DashboardPipelineTests(unittest.TestCase):
             newline="", encoding="utf-8"
         ) as handle:
             rows = list(csv.DictReader(handle))
-        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(rows), 9)
         self.assertTrue(all(row["status"] == "PASS" for row in rows))
         self.assertTrue(all(int(row["failing_records"]) == 0 for row in rows))
 

@@ -29,4 +29,5 @@ SELECT
 FROM v_school_implementation_risk AS risk
 JOIN v_school_risk_drivers AS driver ON risk.school_id = driver.school_id
 WHERE driver.target_missed = 1
+  AND risk.risk_score IS NOT NULL
 ORDER BY risk.intervention_priority, risk.school_id, driver.driver_order;

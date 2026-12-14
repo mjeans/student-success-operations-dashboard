@@ -4,26 +4,50 @@ Eligible Students =
 DISTINCTCOUNT ( dim_student[student_id] )
 
 Activated Students =
+VAR WindowRows =
+    CALCULATE (
+        COUNTROWS ( fact_engagement_monthly ),
+        fact_engagement_monthly[month_start] IN { DATE ( 2025, 9, 1 ), DATE ( 2025, 10, 1 ) }
+    )
+VAR Activated =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_engagement_monthly[student_id] ),
+        fact_engagement_monthly[active_flag] = 1,
+        fact_engagement_monthly[month_start] IN { DATE ( 2025, 9, 1 ), DATE ( 2025, 10, 1 ) }
+    )
+RETURN
+    IF ( WindowRows = 2 * [Eligible Students], COALESCE ( Activated, 0 ) )
+
+// Full-period cards: unique student-month keys required by the SQL QA step.
+Expected Student Months =
+9 * [Eligible Students]
+
+Student Months =
 CALCULATE (
-    DISTINCTCOUNT ( fact_engagement_monthly[student_id] ),
-    fact_engagement_monthly[active_flag] = 1,
-    fact_engagement_monthly[month_start] <= DATE ( 2025, 10, 31 )
+    COUNTROWS ( fact_engagement_monthly ),
+    fact_engagement_monthly[month_start] >= DATE ( 2025, 9, 1 ),
+    fact_engagement_monthly[month_start] <= DATE ( 2026, 5, 1 )
 )
+
+Engagement Coverage Rate =
+DIVIDE ( COALESCE ( [Student Months], 0 ), [Expected Student Months] )
 
 Activation Rate =
 DIVIDE ( [Activated Students], [Eligible Students] )
 
-Student Months =
-COUNTROWS ( fact_engagement_monthly )
-
 Dosage Target Months =
 CALCULATE (
     COUNTROWS ( fact_engagement_monthly ),
+    fact_engagement_monthly[month_start] >= DATE ( 2025, 9, 1 ),
+    fact_engagement_monthly[month_start] <= DATE ( 2026, 5, 1 ),
     fact_engagement_monthly[minutes] >= 60
 )
 
 Dosage Target Rate =
-DIVIDE ( [Dosage Target Months], [Student Months] )
+IF (
+    [Student Months] = [Expected Student Months],
+    DIVIDE ( COALESCE ( [Dosage Target Months], 0 ), [Expected Student Months] )
+)
 
 Follow-up Students =
 CALCULATE (
@@ -32,7 +56,7 @@ CALCULATE (
 )
 
 Follow-up Completion Rate =
-DIVIDE ( [Follow-up Students], [Eligible Students] )
+DIVIDE ( COALESCE ( [Follow-up Students], 0 ), [Eligible Students] )
 
 Average Baseline Score =
 CALCULATE (
@@ -77,7 +101,7 @@ CALCULATE (
 )
 
 Support SLA Rate =
-DIVIDE ( [Support SLA Tickets], [Support Tickets] )
+DIVIDE ( COALESCE ( [Support SLA Tickets], 0 ), [Support Tickets] )
 
 Training Rate =
 DIVIDE (
@@ -89,16 +113,25 @@ Average Fidelity Score =
 AVERAGE ( fact_implementation[fidelity_score] )
 
 Risk Score =
+IF (
+    NOT ISBLANK ( [Activation Rate] )
+        && NOT ISBLANK ( [Dosage Target Rate] )
+        && NOT ISBLANK ( [Follow-up Completion Rate] )
+        && NOT ISBLANK ( [Support SLA Rate] )
+        && NOT ISBLANK ( [Average Fidelity Score] )
+        && NOT ISBLANK ( MAX ( fact_implementation[data_refresh_days] ) ),
     IF ( [Activation Rate] < 0.75, 1, 0 )
         + IF ( [Dosage Target Rate] < 0.60, 1, 0 )
         + IF ( [Follow-up Completion Rate] < 0.80, 1, 0 )
         + IF ( [Support SLA Rate] < 0.80, 1, 0 )
         + IF ( [Average Fidelity Score] < 70, 1, 0 )
         + IF ( MAX ( fact_implementation[data_refresh_days] ) > 14, 1, 0 )
+)
 
 Risk Band =
 SWITCH (
     TRUE (),
+    ISBLANK ( [Risk Score] ), "Data review",
     [Risk Score] >= 4, "Critical",
     [Risk Score] = 3, "High",
     [Risk Score] = 2, "Watch",
